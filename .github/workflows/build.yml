@@ -10,8 +10,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install --upgrade platformio
-      - run: pio run
+
+      - name: Upgrade PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Build ESP32-C3 firmware
+        run: pio run -e esp32c3
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: esp32c3-firmware
+          path: |
+            .pio/build/esp32c3/firmware.bin
+            .pio/build/esp32c3/bootloader.bin
+            .pio/build/esp32c3/partitions.bin
